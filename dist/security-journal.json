@@ -271,6 +271,24 @@
         "reopened_findings": 0,
         "resolved_since_previous_run": 11
       }
+    },
+    {
+      "run_id": "awz.bxorm-1795783735",
+      "created_at": "2026-11-28T19:56:12+00:00",
+      "archive_sha256": null,
+      "scanner_request_id": "awz.bxorm-1795783735",
+      "input_summary": "Модуль awz.bxorm содержит 12 подтверждённых и 3 подозрения общей безопасности. Максимальная severity: medium. Сравнительно с reviewed.json v1.1.15: все 11 предыдущих находок подтверждены по текущему коду — ни одна не исправлена в v1.1.16. Добавлено 3 новых находки: CORS Origin Reflection (nocors.php:33-39), CSRF отсутствие HttpMethod POST (tools.php actions), Configuration Manipulation через log_set params (tools.php:477-550). Open Redirect ранее был classified как suspicious — сохранён как подтверждённый паттерн (host header可控). Group info disclosure включает 5 endpoints (cmsinfo, dbinfo, phpinfo, envinfo, processinfo). Authentication Bypass через pipe-токен остаётся наиболее существенной находкой.",
+      "summary": {
+        "current_scan_findings": 13,
+        "severity_counts": {
+          "medium": 5,
+          "low": 8
+        },
+        "new_findings": 0,
+        "still_open_findings": 13,
+        "reopened_findings": 0,
+        "resolved_since_previous_run": 0
+      }
     }
   ],
   "findings": [
@@ -6398,6 +6416,16 @@
             "line": "95-108"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
+          "location": {
+            "file": "lib/api/filters/appauth.php",
+            "line": "95-108"
+          },
+          "status": "open"
         }
       ]
     },
@@ -6444,6 +6472,16 @@
           "run_id": "awz.bxorm-1795783735",
           "event": "detected",
           "at": "2026-11-27T09:55:17+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1792-1858"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
           "location": {
             "file": "lib/api/controller/mcp/tools.php",
             "line": "1792-1858"
@@ -6500,6 +6538,16 @@
             "line": "1985-2054"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1985-2054"
+          },
+          "status": "open"
         }
       ]
     },
@@ -6546,6 +6594,16 @@
           "run_id": "awz.bxorm-1795783735",
           "event": "detected",
           "at": "2026-11-27T09:55:17+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1354"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
           "location": {
             "file": "lib/api/controller/mcp/tools.php",
             "line": "1354"
@@ -6602,6 +6660,16 @@
             "line": "1018-1020"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1018-1020"
+          },
+          "status": "open"
         }
       ]
     },
@@ -6648,6 +6716,16 @@
           "run_id": "awz.bxorm-1795783735",
           "event": "detected",
           "at": "2026-11-27T09:55:17+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "987-1004"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
           "location": {
             "file": "lib/api/controller/mcp/tools.php",
             "line": "987-1004"
@@ -6704,6 +6782,16 @@
             "line": "1088-1098"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1088-1098"
+          },
+          "status": "open"
         }
       ]
     },
@@ -6750,6 +6838,16 @@
           "run_id": "awz.bxorm-1795783735",
           "event": "detected",
           "at": "2026-11-27T09:55:17+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1105-1114"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
           "location": {
             "file": "lib/api/controller/mcp/tools.php",
             "line": "1105-1114"
@@ -6806,6 +6904,16 @@
             "line": "1121-1133"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1121-1133"
+          },
+          "status": "open"
         }
       ]
     },
@@ -6852,6 +6960,16 @@
           "run_id": "awz.bxorm-1795783735",
           "event": "detected",
           "at": "2026-11-27T09:55:17+00:00",
+          "location": {
+            "file": "lib/api/filters/sign.php",
+            "line": "45-46"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
           "location": {
             "file": "lib/api/filters/sign.php",
             "line": "45-46"
@@ -6908,6 +7026,16 @@
             "line": "33-39"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
+          "location": {
+            "file": "lib/api/filters/nocors.php",
+            "line": "33-39"
+          },
+          "status": "open"
         }
       ]
     },
@@ -6959,6 +7087,16 @@
             "line": "144-145"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "144-145"
+          },
+          "status": "open"
         }
       ]
     },
@@ -7005,6 +7143,16 @@
           "run_id": "awz.bxorm-1795783735",
           "event": "detected",
           "at": "2026-11-27T09:55:17+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "477-550"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1795783735",
+          "event": "detected_again",
+          "at": "2026-11-28T19:56:12+00:00",
           "location": {
             "file": "lib/api/controller/mcp/tools.php",
             "line": "477-550"

@@ -310,7 +310,7 @@
       "lib/api/filters/request/replacefilter.php"
     ],
     "reviewSummary": {
-      "reviewedAt": "2026-11-27",
+      "reviewedAt": "2026-11-28",
       "method": "BUS-aware triage: preserve original finding fields except severity, add reviewed node with old severity and rationale.",
       "totals": {
         "vulnerabilities": 13,
