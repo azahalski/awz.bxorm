@@ -71,13 +71,12 @@ class Helper {
             'tools/orders',
             'tools/orderget',
             'tools/orderstatus',
-            'tools/orderpay'
         ];
     }
 
     /**
      * Действия MCP-контроллера, включаемые ПО УМОЛЧАНИЮ в штатное MCP-приложение.
-     * Финансовые/мутирующие инструменты заказов (orders, orderget, orderstatus, orderpay)
+     * Финансовые/мутирующие инструменты заказов (orders, orderget, orderstatus)
      * в дефолт не входят — их включают вручную в админке (Методы → PARAMS.methods),
      * чтобы дефолтный токен MCP не давал операции над заказами.
      * @return string[]
@@ -89,7 +88,6 @@ class Helper {
                 'tools/orders',
                 'tools/orderget',
                 'tools/orderstatus',
-                'tools/orderpay',
             ], true);
         }));
     }

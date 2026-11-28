@@ -29,7 +29,7 @@ Loc::loadMessages(__FILE__);
 
 class App extends Controller
 {
-    public static string $MCP_SERVER_VERSION = '1.15.0';
+    public static string $MCP_SERVER_VERSION = '1.16.0';
 
     public static string $MCP_PROTO_VERSION = '2025-06-18';
 
@@ -422,16 +422,6 @@ class App extends Controller
                 ],
             ],
             'tools/orderstatus'=>[
-                'prefilters' => [
-                    new NoCors([],[]),
-                    new AppAuth(
-                        [], [],
-                        Scope::createFromCode('user'),
-                        []
-                    )
-                ],
-            ],
-            'tools/orderpay'=>[
                 'prefilters' => [
                     new NoCors([],[]),
                     new AppAuth(

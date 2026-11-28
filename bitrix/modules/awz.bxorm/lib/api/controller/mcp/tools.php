@@ -2284,7 +2284,6 @@ class Tools extends App
             'agentsmds' => 'Возвращает пути ко всем .md файлам в корнях каталогов модулей (/bitrix/modules/имя_модуля/, /local/modules/имя_модуля/ — без подкаталогов), включая AGENTS.md и README.md, с размером каждого. Параметров нет. Содержимое читай инструментом file_get по полученному пути.',
             'orderstatuses' => 'Возвращает список статусов заказа (модуль sale) с кодами и названиями. Используй перед orderstatus, чтобы узнать допустимые коды статусов. Параметр color=Y — только статусы с цветом (доступные для ручной смены в админке).',
             'orderstatus' => 'Меняет статус заказа (модуль sale). Параметры: order_id — ID заказа (обязателен), status — код статуса (список — инструмент orderstatuses). Запускает события смены статуса (письма, интеграции).',
-            'orderpay' => 'Устанавливает оплату заказа (модуль sale). Параметры: order_id — ID заказа (обязателен), paid — Y (оплачен, по умолчанию) / N (не оплачен), payment_id — ID конкретной оплаты (опционально; без него меняются все оплаты заказа). Запускает события оплаты.'
         ];
 
         $schemas = [
@@ -2733,23 +2732,6 @@ class Tools extends App
                 ],
                 'required' => ['order_id', 'status']
             ],
-            'orderpay' => [
-                'properties' => [
-                    'order_id' => new DTO\Tool\PropertySchema(
-                        type: 'string',
-                        description: 'ID заказа. Обязательно.'
-                    ),
-                    'paid' => new DTO\Tool\PropertySchema(
-                        type: 'string',
-                        description: 'Y — оплатить (по умолчанию), N — снять оплату'
-                    ),
-                    'payment_id' => new DTO\Tool\PropertySchema(
-                        type: 'string',
-                        description: 'ID конкретной оплаты заказа; пусто — все оплаты заказа'
-                    ),
-                ],
-                'required' => ['order_id']
-            ]
         ];
 
         $tools = [];
@@ -3132,78 +3114,6 @@ class Tools extends App
             return ['content'=>[['type'=>'text','text'=>'Заказ #'.$orderId.': статус '.$oldStatus.' → '.$status]]];
         }catch(\Throwable $e){
             return ['content'=>[['type'=>'text','text'=>'tool orderstatus error: '.$e->getMessage()]], 'isError'=>true];
-        }
-    }
-
-    /**
-     * Устанавливает оплату заказа (sale). order_id — ID заказа,
-     * paid — Y (оплачен) / N (не оплачен); payment_id — ID конкретной оплаты (опционально, иначе все).
-     */
-    public function orderpayAction(string $order_id, string $paid = 'Y', string $payment_id = ''): array
-    {
-        try{
-            if(!Loader::includeModule('sale')){
-                return ['content'=>[['type'=>'text','text'=>'Модуль sale не установлен']], 'isError'=>true];
-            }
-            $orderId = (int)$order_id;
-            if(!$orderId){
-                return ['content'=>[['type'=>'text','text'=>'не указан ID заказа (параметр order_id)']], 'isError'=>true];
-            }
-            $paid = strtoupper(trim($paid));
-            if($paid !== 'Y' && $paid !== 'N'){
-                return ['content'=>[['type'=>'text','text'=>'параметр paid должен быть Y или N']], 'isError'=>true];
-            }
-            $paymentId = (int)$payment_id;
-
-            $order = \Bitrix\Sale\Order::load($orderId);
-            if(!$order){
-                return ['content'=>[['type'=>'text','text'=>'Заказ не найден: '.$orderId]], 'isError'=>true];
-            }
-            //getPayment() есть только у \Bitrix\Sale\Order, у CRM-заказов (Bitrix\Crm\Order\Order) — getPaymentCollection()
-            $paymentCollection = (method_exists($order, 'getPayment')) ? $order->getPayment() : $order->getPaymentCollection();
-            if(!$paymentCollection || !count($paymentCollection)){
-                return ['content'=>[['type'=>'text','text'=>'У заказа нет оплат']], 'isError'=>true];
-            }
-
-            $changed = [];
-            foreach($paymentCollection as $payment){
-                if($paymentId > 0 && (int)$payment->getId() !== $paymentId) continue;
-                $r = $payment->setPaid($paid);
-                if(!$r->isSuccess()){
-                    return ['content'=>[['type'=>'text','text'=>'Ошибка установки оплаты #'.$payment->getId().': '.implode('; ', $r->getErrorMessages())]], 'isError'=>true];
-                }
-                $changed[] = $payment->getId();
-            }
-            if(empty($changed)){
-                return ['content'=>[['type'=>'text','text'=>'Оплата не найдена: #'.$paymentId]], 'isError'=>true];
-            }
-            $r = $order->save();
-            if(!$r->isSuccess()){
-                return ['content'=>[['type'=>'text','text'=>'Ошибка сохранения заказа: '.implode('; ', $r->getErrorMessages())]], 'isError'=>true];
-            }
-
-            //дата оплаты: проставляем ПОСЛЕ сохранения (валидатор CRM-заказа требует уже PAYED=Y),
-            //best-effort — сбой даты не отменяет установленную оплату
-            $dateNote = '';
-            if($paid === 'Y'){
-                try{
-                    $r = $order->setField('DATE_PAYED', new \Bitrix\Main\Type\DateTime());
-                    if($r->isSuccess()){
-                        $r = $order->save();
-                        if(!$r->isSuccess()){
-                            $dateNote = ' (DATE_PAYED не проставлен: '.implode('; ', $r->getErrorMessages()).')';
-                        }
-                    }else{
-                        $dateNote = ' (DATE_PAYED не проставлен: '.implode('; ', $r->getErrorMessages()).')';
-                    }
-                }catch(\Throwable $e){
-                    $dateNote = ' (DATE_PAYED не проставлен: '.$e->getMessage().')';
-                }
-            }
-
-            return ['content'=>[['type'=>'text','text'=>'Заказ #'.$orderId.': paid='.$paid.', оплаты: '.implode(', ', $changed).$dateNote]]];
-        }catch(\Throwable $e){
-            return ['content'=>[['type'=>'text','text'=>'tool orderpay error: '.$e->getMessage()]], 'isError'=>true];
         }
     }
 }
