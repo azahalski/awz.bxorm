@@ -29,6 +29,7 @@ $MESS["AWZ_BXORM_HELPER_METHOD_MCP_TOOLS_IBLOCKS"] = "Инструмент ibloc
 $MESS["AWZ_BXORM_HELPER_METHOD_MCP_TOOLS_SECTIONS"] = "Инструмент sections — список разделов инфоблока";
 $MESS["AWZ_BXORM_HELPER_METHOD_MCP_TOOLS_LOADPHOTO"] = "Инструмент loadphoto — сохранение изображения из base64";
 $MESS["AWZ_BXORM_HELPER_METHOD_MCP_TOOLS_TMPPHOTO"] = "Инструмент tmpphoto — временное изображение из base64";
+$MESS["AWZ_BXORM_HELPER_METHOD_MCP_TOOLS_FILEURL"] = "Инструмент fileurl — ссылка на файл по ID (постоянная или временная)";
 $MESS["AWZ_BXORM_HELPER_METHOD_MCP_TOOLS_REINDEXITEM"] = "Инструмент reindexitem — обновление индексов элемента";
 $MESS["AWZ_BXORM_HELPER_METHOD_MCP_TOOLS_UPDATEITEMPROP"] = "Инструмент updateitemprop — обновление свойства элемента";
 $MESS["AWZ_BXORM_HELPER_METHOD_MCP_TOOLS_GETITEM"] = "Инструмент getitem — данные элемента инфоблока";

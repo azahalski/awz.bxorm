@@ -1282,14 +1282,7 @@ class Tools extends App
     {
         try{
             $relativeDir = '/upload/awz.gen.tmp/';
-            $tmpDir = Application::getDocumentRoot().$relativeDir;
-            if(is_dir($tmpDir)){
-                foreach(glob($tmpDir.'*') as $oldFile){
-                    if(is_file($oldFile) && filemtime($oldFile) < (time() - 3600)){
-                        @unlink($oldFile);
-                    }
-                }
-            }
+            $this->cleanupTmpFiles($relativeDir);
 
             $saved = $this->saveBase64Image((string)$photo, $relativeDir, true);
             if($saved === null){
@@ -1299,6 +1292,125 @@ class Tools extends App
         }catch(\Throwable $e){
             return ['content'=>[['type'=>'text','text'=>'tool tmpphoto error: '.$e->getMessage()]], 'isError'=>true];
         }
+    }
+
+    /**
+     * Удаляет файлы старше 1 часа из временного каталога под upload
+     */
+    private function cleanupTmpFiles(string $relativeDir): void
+    {
+        $tmpDir = Application::getDocumentRoot().$relativeDir;
+        if(is_dir($tmpDir)){
+            foreach(glob($tmpDir.'*') as $oldFile){
+                if(is_file($oldFile) && filemtime($oldFile) < (time() - 3600)){
+                    @unlink($oldFile);
+                }
+            }
+        }
+    }
+
+    /**
+     * MCP-инструмент fileurl: возвращает ссылку на файл по ID (b_file).
+     * Без tmp — постоянная публичная ссылка (/upload/...);
+     * tmp=Y — временная ссылка (копия файла в /upload/awz.gen.tmp/, файлы старше 1 часа удаляются).
+     * file_id — ID файла или список ID через запятую.
+     */
+    public function fileurlAction(string $file_id = '', string $tmp = '')
+    {
+        try{
+            $fileIdRaw = trim($file_id);
+            if($fileIdRaw === ''){
+                return ['content'=>[['type'=>'text','text'=>'не указан ID файла (параметр file_id)']], 'isError'=>true];
+            }
+            $ids = array_filter(array_map('trim', explode(',', $fileIdRaw)), function($v){ return $v !== ''; });
+            if(empty($ids)){
+                return ['content'=>[['type'=>'text','text'=>'не указан ID файла (параметр file_id)']], 'isError'=>true];
+            }
+            if(count($ids) > 20){
+                $ids = array_slice($ids, 0, 20);
+            }
+
+            $out = [];
+            foreach($ids as $id){
+                if(!preg_match('/^\d+$/', (string)$id)){
+                    $out[] = '#'.$id.': некорректный ID файла';
+                    continue;
+                }
+                $info = \CFile::GetFileArray((int)$id);
+                if(!$info || empty($info['SRC'])){
+                    $out[] = '#'.$id.': файл не найден в b_file';
+                    continue;
+                }
+                if(trim($tmp) === 'Y'){
+                    $url = $this->copyFileToTmpUpload((int)$id);
+                    if($url === null){
+                        $out[] = '#'.$id.': не удалось создать временную копию (недопустимый тип файла или ошибка копирования)';
+                        continue;
+                    }
+                    $out[] = '#'.$id.' (временная ссылка, действует ~1 час): '.$url;
+                }else{
+                    $out[] = '#'.$id.' (постоянная ссылка): '.$this->absoluteFileUrl((string)$info['SRC'])
+                        .' | имя: '.(string)($info['ORIGINAL_NAME'] ?: $info['FILE_NAME'])
+                        .' | размер: '.(int)$info['FILE_SIZE'].' байт';
+                }
+            }
+
+            return ['content'=>[['type'=>'text','text'=>implode("\n", $out)]]];
+        }catch(\Throwable $e){
+            return ['content'=>[['type'=>'text','text'=>'tool fileurl error: '.$e->getMessage()]], 'isError'=>true];
+        }
+    }
+
+    /**
+     * Абсолютный URL по относительному пути файла (/upload/...)
+     */
+    private function absoluteFileUrl(string $src): string
+    {
+        if(preg_match('#^https?://#i', $src)){
+            return $src;
+        }
+        return 'https://'.Application::getInstance()->getContext()->getRequest()->getHttpHost().$src;
+    }
+
+    /**
+     * Копия файла из /upload в /upload/awz.gen.tmp/ (временная ссылка).
+     * Возвращает публичный URL или null при ошибке.
+     */
+    private function copyFileToTmpUpload(int $fileId): ?string
+    {
+        $info = \CFile::GetFileArray($fileId);
+        if(!$info || empty($info['SRC'])){
+            return null;
+        }
+        $relativeDir = '/upload/awz.gen.tmp/';
+        $tmpDir = Application::getDocumentRoot().$relativeDir;
+        if(!Directory::isDirectoryExists($tmpDir)){
+            Directory::createDirectory($tmpDir);
+        }
+        if(!is_dir($tmpDir)){
+            return null;
+        }
+        $this->cleanupTmpFiles($relativeDir);
+
+        $srcAbs = Application::getDocumentRoot().$info['SRC'];
+        if(!is_file($srcAbs)){
+            return null;
+        }
+        $origName = (string)($info['ORIGINAL_NAME'] ?: $info['FILE_NAME']);
+        $ext = strtolower((string)pathinfo($origName, PATHINFO_EXTENSION));
+        //расширение берется из оригинального имени файла, а не из контента
+        $allowed = array_merge(self::PHOTO_ALLOWED_EXTENSIONS,
+            ['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','csv','zip','mp4','woff','woff2']);
+        if($ext === '' || !in_array($ext, $allowed, true)){
+            return null;
+        }
+
+        $fileName = \Bitrix\Main\Security\Random::getString(10).'.'.$ext;
+        $file = new File($tmpDir.$fileName);
+        if(!$file->putContents((string)file_get_contents($srcAbs))){
+            return null;
+        }
+        return $this->absoluteFileUrl($relativeDir.$fileName);
     }
 
     /**
@@ -1520,17 +1632,44 @@ class Tools extends App
                 $value = $enumId;
             }
 
+            //для типа «файл» (F): значением может быть ID файла, путь или URL —
+            //путь/URL конвертируются в формат файлового свойства (CFile::MakeFileArray)
+            $isDeleteValue = false;
+            if($property['PROPERTY_TYPE'] === 'F'){
+                $convertFileValue = function($item) use (&$isDeleteValue){
+                    if(is_array($item)) return $item;
+                    $item = trim((string)$item);
+                    if($item === 'false' || $item === 'del'){
+                        $isDeleteValue = true;
+                        return ['del' => 'Y'];
+                    }
+                    if(preg_match('/^\d+$/', $item)) return (int)$item;
+                    return \CFile::MakeFileArray($item);
+                };
+                if(is_array($value) && (array_keys($value) !== ['name','type','tmp_name','error','size'])){
+                    //массив значений (множественное свойство)
+                    $value = array_map($convertFileValue, array_values($value));
+                }else{
+                    $value = $convertFileValue($value);
+                }
+                if(!is_array($value) || empty($value) || isset($value['error']) && $value['error'] !== 0 && $value['error'] !== UPLOAD_ERR_OK){
+                    return ['content'=>[['type'=>'text','text'=>'Не удалось загрузить файл для свойства '.$code.': передайте ID файла, путь или прямую ссылку на изображение']], 'isError'=>true];
+                }
+            }
+
             \CIBlockElement::SetPropertyValueCode($elementId, $code, $value);
 
             //проверка факта записи: значение непусто; для списка — вариант проставлен (VALUE_ENUM_ID),
             //строгое сравнение не применяем (нарушало бы same-value перезапись в L)
-            $setRes = \CIBlockElement::GetProperty($iblockId, $elementId, [], ['CODE' => $code]);
-            $setOk = false;
-            while($p = $setRes->Fetch()){
-                if($p['PROPERTY_TYPE'] === 'L'){
-                    $setOk = $setOk || ((int)$p['VALUE_ENUM_ID'] > 0);
-                }else{
-                    $setOk = $setOk || (trim((string)$p['VALUE']) !== '');
+            $setOk = $isDeleteValue;
+            if(!$isDeleteValue){
+                $setRes = \CIBlockElement::GetProperty($iblockId, $elementId, [], ['CODE' => $code]);
+                while($p = $setRes->Fetch()){
+                    if($p['PROPERTY_TYPE'] === 'L'){
+                        $setOk = $setOk || ((int)$p['VALUE_ENUM_ID'] > 0);
+                    }else{
+                        $setOk = $setOk || (trim((string)$p['VALUE']) !== '');
+                    }
                 }
             }
             if(!$setOk){
@@ -1540,6 +1679,98 @@ class Tools extends App
             return ['content'=>[['type'=>'text','text'=>'Свойство '.$code.' ('.$property['NAME'].') элемента #'.$elementId.' обновлено']]];
         }catch(\Throwable $e){
             return ['content'=>[['type'=>'text','text'=>'tool updateitemprop error: '.$e->getMessage()]], 'isError'=>true];
+        }
+    }
+
+    /**
+     * Настраивает показ свойства в умном фильтре инфоблока:
+     * filter=Y — показывать (регистрируется привязка CIBlockSectionPropertyLink,
+     * у инфоблока включается SECTION_PROPERTY), filter=N — скрыть из фильтра.
+     * expanded — Y свойство развернуто по умолчанию, N (по умолчанию) — свернуто.
+     * display_type — вид в фильтре (F/G/H/P/R/K/A/B/U).
+     * section_id — индивидуальная настройка раздела (0 — базовая настройка инфоблока).
+     * Свойство ищется по ID (id) или коду (code) в инфоблоке iblock_id.
+     */
+    public function updatepropfilterAction(string $iblock_id, string $id = '', string $code = '', string $filter = '', string $expanded = '', string $display_type = '', string $section_id = ''): array
+    {
+        try{
+            if(!Loader::includeModule('iblock')){
+                return ['content'=>[['type'=>'text','text'=>'Модуль iblock не установлен']], 'isError'=>true];
+            }
+            $iblockId = (int)$iblock_id;
+            if(!$iblockId){
+                return ['content'=>[['type'=>'text','text'=>'не указан ID инфоблока (параметр iblock_id)']], 'isError'=>true];
+            }
+            $propId = (int)$id;
+            $code = trim($code);
+            if(!$propId && $code === ''){
+                return ['content'=>[['type'=>'text','text'=>'укажите ID свойства (параметр id) или его код (параметр code)']], 'isError'=>true];
+            }
+
+            $property = null;
+            $propRes = \CIBlock::GetProperties($iblockId, [], $propId > 0 ? ['ID' => $propId] : ['CODE' => $code]);
+            while($p = $propRes->Fetch()){
+                if($propId > 0 && (int)$p['ID'] === $propId){ $property = $p; break; }
+                if(!$propId && (string)$p['CODE'] === $code){ $property = $p; break; }
+            }
+            if(!$property){
+                $search = $propId > 0 ? 'ID '.$propId : 'с кодом "'.$code.'"';
+                return ['content'=>[['type'=>'text','text'=>'Свойство ('.$search.') не найдено в инфоблоке #'.$iblockId]], 'isError'=>true];
+            }
+            $propId = (int)$property['ID'];
+
+            $filter = strtoupper(trim($filter));
+            $sectionId = (int)$section_id;
+            if($sectionId < 0) $sectionId = 0;
+            if($filter === 'Y'){
+                $expandedVal = strtoupper(trim($expanded)) === 'Y' ? 'Y' : 'N';
+                $fields = [
+                    'SMART_FILTER' => 'Y',
+                    'DISPLAY_EXPANDED' => $expandedVal,
+                    'IBLOCK_ID' => $iblockId,
+                ];
+                $displayType = strtoupper(trim($display_type));
+                if($displayType !== '' && in_array($displayType, ['F','G','H','P','R','K','A','B','U'], true)){
+                    $fields['DISPLAY_TYPE'] = $displayType;
+                }
+
+                //умный фильтр работает только при включенном флаге инфоблока SECTION_PROPERTY
+                //(нужен и для базовой настройки, и для индивидуальных настроек разделов)
+                $ibRow = \Bitrix\Iblock\IblockTable::getList([
+                    'select'=>['ID','SECTION_PROPERTY'],
+                    'filter'=>['=ID'=>$iblockId],
+                    'limit'=>1
+                ])->fetch();
+                if($ibRow && $ibRow['SECTION_PROPERTY'] !== 'Y'){
+                    $u = \Bitrix\Iblock\IblockTable::update($iblockId, ['SECTION_PROPERTY'=>'Y']);
+                    if($u->isSuccess() && method_exists('\CIBlock', 'ClearTagCache')){
+                        \CIBlock::ClearTagCache($iblockId);
+                    }
+                }
+
+                \CIBlockSectionPropertyLink::Set($sectionId, $propId, $fields);
+
+                if($sectionId === 0 && method_exists('\CIBlock', 'clearIblockTagCache')){
+                    \CIBlock::clearIblockTagCache($iblockId);
+                }
+
+                $stateText = ($expandedVal === 'Y')
+                    ? 'развернуто по умолчанию'
+                    : 'свернуто по умолчанию';
+                $scopeText = $sectionId > 0 ? 'раздела #'.$sectionId : 'инфоблока #'.$iblockId;
+                return ['content'=>[['type'=>'text','text'=>'Свойство '.$property['CODE'].' ('.$property['NAME'].') показывается в умном фильтре '.$scopeText.', '.$stateText]]];
+            }elseif($filter === 'N'){
+                \CIBlockSectionPropertyLink::Delete($sectionId, $propId);
+                if($sectionId === 0 && method_exists('\CIBlock', 'clearIblockTagCache')){
+                    \CIBlock::clearIblockTagCache($iblockId);
+                }
+                $scopeText = $sectionId > 0 ? 'раздела #'.$sectionId : 'инфоблока #'.$iblockId;
+                return ['content'=>[['type'=>'text','text'=>'Свойство '.$property['CODE'].' ('.$property['NAME'].') скрыто из умного фильтра '.$scopeText]]];
+            }else{
+                return ['content'=>[['type'=>'text','text'=>'не указан параметр filter (Y — показывать свойство в умном фильтре, N — скрыть)']], 'isError'=>true];
+            }
+        }catch(\Throwable $e){
+            return ['content'=>[['type'=>'text','text'=>'tool updatepropfilter error: '.$e->getMessage()]], 'isError'=>true];
         }
     }
 
@@ -1780,6 +2011,10 @@ class Tools extends App
         }
         if($value === 'false' || $value === 'del'){
             return ['del' => 'Y'];
+        }
+        //число — существующий ID файла из b_file, передаем как есть
+        if(preg_match('/^\d+$/', $value)){
+            return (int)$value;
         }
         return \CFile::MakeFileArray($value);
     }
@@ -2267,8 +2502,10 @@ class Tools extends App
             'sections' => 'Возвращает список активных разделов инфоблока (ID, NAME, IBLOCK_SECTION_ID, CODE, SECTION_PAGE_URL, DEPTH_LEVEL) в порядке дерева. Используй после iblocks для выбора SECTION_ID. Параметр iblock_id обязателен.',
             'loadphoto' => 'Сохраняет постоянное изображение из base64 в /upload/awz.load.ai/ и возвращает публичный URL. Используй для картинок, вставляемых в HTML внутри материалов. Поддерживаемые форматы: png, jpg, jpeg, webp, svg, gif. Параметр photo — base64-строка (допустим префикс data:image/...;base64,).',
             'tmpphoto' => 'Сохраняет временное изображение из base64 в /upload/awz.gen.tmp/ и возвращает публичный URL. Используй для загрузки в фото превью/детальное (файлы старше 1 часа удаляются автоматически). Поддерживаемые форматы: png, jpg, jpeg, webp, svg, gif. Параметр photo — base64-строка (допустим префикс data:image/...;base64,).',
+            'fileurl' => 'Возвращает ссылку на файл по его ID (ID из b_file — он же ID файла в полях PREVIEW_PICTURE, DETAIL_PICTURE и файловых свойств). По умолчанию — постоянная публичная ссылка (/upload/...); с параметром tmp=Y — временная ссылка (копия файла в /upload/awz.gen.tmp/, действует ~1 час, используется, если постоянная ссылка недоступна). file_id — ID файла или список ID через запятую (до 20).',
             'reindexitem' => 'Обновляет поисковый индекс и фасетный индекс элемента инфоблока и пересчитывает наследуемые мета-значения. Вызывай после изменения элемента/свойств, чтобы изменения появились в поиске и умном фильтре. В параметрах только id элемента — ID инфоблока определяется автоматически.',
-            'updateitemprop' => 'Обновляет значение свойства элемента инфоблока по коду свойства. Параметры: id элемента, code — код свойства, value — новое значение. После изменения вызывай reindexitem для обновления индексов.',
+            'updatepropfilter' => 'Управляет показом свойства в умном фильтре инфоблока. Параметры: iblock_id, свойство — id или code, filter=Y — показывать в умном фильтре (filter=N — скрыть), expanded=Y — развернуто по умолчанию (по умолчанию свернуто), display_type — вид в фильтре (F — флажки, G — флажки с картинками, H — флажки с названиями и картинками, P — выпадающий список, R — выпадающий список с названиями и картинками, K — радиокнопки, A — число от-до с ползунком, B — число от-до, U — календарь), section_id — ID раздела для индивидуальной настройки (по умолчанию 0 — базовая настройка инфоблока). После изменения вызывай reindexitem для элементов или очищай кеш.',
+            'updateitemprop' => 'Обновляет значение свойства элемента инфоблока по коду свойства. Параметры: id элемента, code — код свойства, value — новое значение. Для файловых свойств (тип «файл») value — ID файла, путь или прямая URL-ссылка на изображение (загрузится автоматически; "false"/"del" — удалить файл; для множественного свойства — массив значений). После изменения вызывай reindexitem.',
             'getitem' => 'Возвращает данные элемента инфоблока: все поля + непустые свойства (CODE, NAME, TYPE — тип свойства, VALUE). Поиск по id элемента или по фильтру (JSON-строка, например {"CODE":"my-code"}). limit — количество элементов в ответе (по умолчанию 1, максимум 100; >1 — ответ массив).',
             'updateseoitem' => 'Устанавливает мета-теги элемента инфоблока: page_title (H1 страницы), seo_title (title), seo_descr (description). Пустые параметры не перезаписывают текущие значения.',
             'deletemetaitem' => 'Очищает мета-теги элемента инфоблока (H1, title, description) — сбрасывает индивидуальные шаблоны и кеш наследуемых значений.',
@@ -2404,6 +2641,19 @@ class Tools extends App
                 ],
                 'required' => ['photo']
             ],
+            'fileurl' => [
+                'properties' => [
+                    'file_id' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'ID файла (b_file) или список ID через запятую, до 20. Обязательно.'
+                    ),
+                    'tmp' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'Y — вернуть временную ссылку (копия в /upload/awz.gen.tmp/, ~1 час); пусто — постоянная публичная ссылка (/upload/...).'
+                    ),
+                ],
+                'required' => ['file_id']
+            ],
             'reindexitem' => [
                 'properties' => [
                     'id' => new DTO\Tool\PropertySchema(
@@ -2412,6 +2662,39 @@ class Tools extends App
                     ),
                 ],
                 'required' => ['id']
+            ],
+            'updatepropfilter' => [
+                'properties' => [
+                    'iblock_id' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'ID инфоблока (получить через инструмент iblocks). Обязательно.'
+                    ),
+                    'id' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'ID свойства (приоритетнее code).'
+                    ),
+                    'code' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'Код свойства (CODE). Используется, если не задан id.'
+                    ),
+                    'filter' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'Y — показывать свойство в умном фильтре; N — скрыть из умного фильтра. Обязательно.'
+                    ),
+                    'expanded' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'Y — свойство развернуто в фильтре по умолчанию; пусто/N — свернуто.'
+                    ),
+                    'display_type' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'Необязательный вид отображения в умном фильтре: F — флажки, G — флажки с картинками, H — флажки с названиями и картинками, P — выпадающий список, R — выпадающий список с названиями и картинками, K — радиокнопки, A — число от-до с ползунком, B — число от-до, U — календарь.'
+                    ),
+                    'section_id' => new DTO\Tool\PropertySchema(
+                        type: 'string',
+                        description: 'Необязательный ID раздела — индивидуальная настройка фильтра для него (только если у инфоблока включены настройки разделов). Пусто/0 — базовая настройка для всего инфоблока.'
+                    ),
+                ],
+                'required' => ['iblock_id', 'filter']
             ],
             'updateitemprop' => [
                 'properties' => [
@@ -2425,7 +2708,7 @@ class Tools extends App
                     ),
                     'value' => new DTO\Tool\PropertySchema(
                         type: 'string',
-                        description: 'Новое значение свойства (для множественного — массив в JSON).'
+                        description: 'Новое значение свойства (для множественного — массив в JSON). Для файлового свойства (тип «файл») — ID файла, путь или URL-ссылка на изображение; "false"/"del" — удалить файл.'
                     ),
                 ],
                 'required' => ['id', 'code', 'value']

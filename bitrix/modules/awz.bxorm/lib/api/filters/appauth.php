@@ -81,7 +81,7 @@ class AppAuth extends BaseFilter {
         }
 
         if($checkKey !== false){
-            $checkKey = Helper::checkServiceKey($appId, $key);
+            $checkKey = Helper::checkServiceKey((int)$appId, $key);
         }
 
         if($checkKey !== true){
