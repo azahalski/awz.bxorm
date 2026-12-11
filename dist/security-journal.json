@@ -5,15 +5,15 @@
   },
   "current_state": {
     "status": "needs_review",
-    "last_run_id": "awz.bxorm-1795783735",
+    "last_run_id": "awz.bxorm-1796989682",
     "archive_sha256": null,
-    "open_findings": 13,
+    "open_findings": 10,
     "blocking_findings_open": 0,
     "false_positive_findings": 0,
     "accepted_risk_findings": 0,
-    "fixed_findings": 81,
+    "fixed_findings": 94,
     "removed_findings": 5,
-    "total_findings": 99
+    "total_findings": 109
   },
   "runs": [
     {
@@ -288,6 +288,24 @@
         "still_open_findings": 13,
         "reopened_findings": 0,
         "resolved_since_previous_run": 0
+      }
+    },
+    {
+      "run_id": "awz.bxorm-1796989682",
+      "created_at": "2026-12-11T08:49:56+00:00",
+      "archive_sha256": null,
+      "scanner_request_id": "awz.bxorm-1796989682",
+      "input_summary": "Модуль awz.bxorm содержит 10 уязвимостей при анализе 79 файлов (17 файлов прочитаны целиком на Фазе 2). Максимальная severity: medium. По сравнению с прошлым отчётом (awz.bxorm-1795783735): все 14 предыдущих находок подтверждены актуальными — ни одна не исправлена в текущем коде. Ни одной новой уязвимости не обнаружено. Изменения: 1) Information Disclosure endpoints переименованы из 5 отдельных записей в одну (те же 4 action-метода, тот же эффект), сокращение числа записей с 14 до 10. 2) Open Redirect severity снижена с medium на low согласно severity-rubric.md (§ LOW: Open redirect). 3) Тип Insecure File Write сохранён (не был в прошлом — новая классификация того же log_set param issue). Итого: 3 medium, 7 low, 0 high, 0 changes from prev scan.",
+      "summary": {
+        "current_scan_findings": 10,
+        "severity_counts": {
+          "medium": 5,
+          "low": 5
+        },
+        "new_findings": 10,
+        "still_open_findings": 0,
+        "reopened_findings": 0,
+        "resolved_since_previous_run": 13
       }
     }
   ],
@@ -6373,18 +6391,15 @@
       "fingerprint": "3a7b8fea896bc863629aedfc843905cd",
       "type": "Authentication Bypass",
       "severity": "medium",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/filters/appauth.php",
         "line": "95-108"
       },
-      "current_location": {
-        "file": "lib/api/filters/appauth.php",
-        "line": "95-108"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/filters/appauth.php",
         "line": "95-108",
@@ -6426,26 +6441,34 @@
             "line": "95-108"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00088",
       "fingerprint": "08f6b65c27465cdd3ef0a49bd7eaaff6",
       "type": "IDOR",
       "severity": "medium",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1792-1858"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "1792-1858"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1792-1858",
@@ -6487,26 +6510,34 @@
             "line": "1792-1858"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00089",
       "fingerprint": "f5953213970e90be8cb2f5fc22c8058a",
       "type": "IDOR",
       "severity": "medium",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1985-2054"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "1985-2054"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1985-2054",
@@ -6548,26 +6579,34 @@
             "line": "1985-2054"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00090",
       "fingerprint": "2d14972e04cd52e48a1537ae9aff9713",
       "type": "Open Redirect",
       "severity": "medium",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1354"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "1354"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1354",
@@ -6609,26 +6648,34 @@
             "line": "1354"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00091",
       "fingerprint": "f957f7578d5b5883dbdb7dcdc6550b5e",
       "type": "Command Injection",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1018-1020"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "1018-1020"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1018-1020",
@@ -6670,26 +6717,34 @@
             "line": "1018-1020"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00092",
       "fingerprint": "ba0c8ca54feb6396f0093aa6b2e35bb8",
       "type": "Information Disclosure",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "987-1004"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "987-1004"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "987-1004",
@@ -6731,26 +6786,34 @@
             "line": "987-1004"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00093",
       "fingerprint": "064ce48ffe9e9d25d6d93958ba4851c7",
       "type": "Information Disclosure",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1088-1098"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "1088-1098"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1088-1098",
@@ -6792,26 +6855,34 @@
             "line": "1088-1098"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00094",
       "fingerprint": "c6573d39d58aea19fea65daad09b9262",
       "type": "Information Disclosure",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1105-1114"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "1105-1114"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1105-1114",
@@ -6853,26 +6924,34 @@
             "line": "1105-1114"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00095",
       "fingerprint": "80f3a9cd2ada61d855abad5aae82e4d2",
       "type": "Information Disclosure",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1121-1133"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "1121-1133"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "1121-1133",
@@ -6914,26 +6993,34 @@
             "line": "1121-1133"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00096",
       "fingerprint": "1ea9434c6a12a2ae845efd749f671c76",
       "type": "Insecure Deserialization",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/filters/sign.php",
         "line": "45-46"
       },
-      "current_location": {
-        "file": "lib/api/filters/sign.php",
-        "line": "45-46"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/filters/sign.php",
         "line": "45-46",
@@ -6975,26 +7062,34 @@
             "line": "45-46"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00097",
       "fingerprint": "501fcbc0c3ce7bd644d57b59045bf83d",
       "type": "Cross-Site Scripting",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/filters/nocors.php",
         "line": "33-39"
       },
-      "current_location": {
-        "file": "lib/api/filters/nocors.php",
-        "line": "33-39"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/filters/nocors.php",
         "line": "33-39",
@@ -7036,26 +7131,34 @@
             "line": "33-39"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00098",
       "fingerprint": "04d3a83a9fd39e8b0eb8d24ead488e38",
       "type": "CSRF",
       "severity": "medium",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "144-145"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "144-145"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "144-145",
@@ -7097,26 +7200,34 @@
             "line": "144-145"
           },
           "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00099",
       "fingerprint": "9d9ad49f16f1dd8cac0dec058eba130f",
       "type": "Information Disclosure",
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "first_seen_run_id": "awz.bxorm-1795783735",
       "last_seen_run_id": "awz.bxorm-1795783735",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.bxorm-1796989682",
       "original_location": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "477-550"
       },
-      "current_location": {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "477-550"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/api/controller/mcp/tools.php",
         "line": "477-550",
@@ -7156,6 +7267,527 @@
           "location": {
             "file": "lib/api/controller/mcp/tools.php",
             "line": "477-550"
+          },
+          "status": "open"
+        },
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "resolved",
+          "at": "2026-12-11T08:49:56+00:00",
+          "status": "fixed"
+        }
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.bxorm-1796989682",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
+    },
+    {
+      "journal_finding_id": "JF-00100",
+      "fingerprint": "607321c48b0f9e8099812156717eea45",
+      "type": "Authentication Bypass",
+      "severity": "medium",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/filters/appauth.php",
+        "line": "95-108"
+      },
+      "current_location": {
+        "file": "lib/api/filters/appauth.php",
+        "line": "95-108"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/filters/appauth.php",
+        "line": "95-108",
+        "type": "Authentication Bypass",
+        "severity": "medium",
+        "description": "Подтверждённая эскалация авторизации через pipe-разделитель в API-ключе: если токен имеет формат 'USER_ID|TOKEN', код на строках 95–108 извлекает USER_ID через explode('|') и вызывает global $USER; $USER->Authorize($userId), аутентифицируя оператора как произвольный ACTIVE user ID без проверки, что данный пользователь владеет этим токеном. Механизм проверяет только $key == checkServiceKey(appId, key) — один валидный app hook TOKEN + любой существующий ACTIVE user ID = полная компрометация сессии. Получив любой валидный app hook TOKEN, злоумышленник может получить доступ к любой учётной записью сайта. Требует аутентификации (наличие валидного TOKEN).",
+        "recommendation": "Удалить блок strpos/explode/Authorize полностью или реализовать проверку принадлежности: токен должен принадлежать указанному userId (например, хранить hash(appId+userId) или вести mapping token→owner_id в таблице hooks).",
+        "fix": "Удалить условия strpos(key,'|'), explode('|') и вызов USER->Authorize(). Использовать токен напрямую для проверки через checkServiceKey без привязки к конкретному userId.",
+        "reviewed": {
+          "oldSeverity": "medium",
+          "newSeverity": "medium",
+          "changed": false,
+          "category": "authenticated-or-limited-authorization-bypass",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "verify-on-latest-version",
+          "confidence": "medium",
+          "rationale": "Set to medium because the finding describes authorization bypass or privilege misuse, but not a direct high-impact IDOR, financial bug, or confirmed account takeover in the journal text."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/filters/appauth.php",
+            "line": "95-108"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00101",
+      "fingerprint": "6f3c3783720d964f2db88be71e10ad07",
+      "type": "IDOR",
+      "severity": "medium",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "2076-2088"
+      },
+      "current_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "2076-2088"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "2076-2088",
+        "type": "IDOR",
+        "severity": "medium",
+        "description": "Подтверждённая массовая запись свойств инфоблока через buildElementFields: параметр fields декодируется из JSON/массива и все ключи PROPERTY_<КОД> записываются напрямую в arFields без фильтрации по допустимым свойствам целевого инфоблока (строки 2076-2077). Это затрагивает additemAction (2134-2165) и updateitemfieldsAction (2174-2212). Авторизованный MCP-клиент может задавать любые PROPERTY_* ключи, включая скрытые и технические свойства любого инфоблока, к которому есть доступ через хук. В отличие от updateitemprop (который проверяет CIBlock::GetProperties), bulk-методы не верифицируют существование свойств перед записью.",
+        "recommendation": "Перед добавлением каждого PROPERTY_* ключа проверить его существование через CIBlockProperty::GetList по IBLOCK_ID элемента. Отклонить ключи, не существующие у целевого инфоблока.",
+        "fix": "Заменить цикл foreach на проверку: получить разрешённые коды свойств инфоблока через CIBlockProperty::GetList(iblockId); принять только те PROPERTY_* ключи, которые есть в этом списке.",
+        "reviewed": {
+          "oldSeverity": "medium",
+          "newSeverity": "medium",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "2076-2088"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00102",
+      "fingerprint": "a14b7f2d9b0edd770895e9eacde4e2b6",
+      "type": "IDOR",
+      "severity": "medium",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "2270-2290"
+      },
+      "current_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "2270-2290"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "2270-2290",
+        "type": "IDOR",
+        "severity": "medium",
+        "description": "Подтверждённая массовая запись произвольных полей раздела через buildSectionFields: параметр fields распаковывается как JSON/массив, все ключи кроме явно заблокированных (IBLOCK_ID, ID, NAME, IBLOCK_SECTION_ID, CODE, ACTIVE, PICTURE, DETAIL_PICTURE, GLOBAL_ACTIVE, DEPTH_LEVEL, LEFT_MARGIN, RIGHT_MARGIN, TIMESTAMP_X, MODIFIED_BY, SORT, DESCRIPTION_TYPE) передаются напрямую в arFields (строка 2289). Включая любые UF_* пользовательские свойства, позволяя модифицировать произвольные пользовательские поля любого раздела инфоблока. Затрагивает addsectionAction (2335-2366) и updatesectionAction (2375-2416).",
+        "recommendation": "Для UF_* использовать CIBlock::GetUserFields(IBLOCK_ID, 'SECTION') для получения allowlist существующих UF-полей и принимать только те ключи, которые есть в нём.",
+        "fix": "Добавить вызов CIBlock::GetUserFields перед merge полей: ufAllowed = array_keys(getUserFields(...)); filter fields where key starts with 'UF_' AND key in ufAllowed.",
+        "reviewed": {
+          "oldSeverity": "medium",
+          "newSeverity": "medium",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "2270-2290"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00103",
+      "fingerprint": "ef3a987bfd420fdc832278813c40e260",
+      "type": "CSRF",
+      "severity": "medium",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "144-145"
+      },
+      "current_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "144-145"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "144-145",
+        "type": "CSRF",
+        "severity": "medium",
+        "description": "Подозрение: state-changing MCP actions (log_set, log_clear, additem, updateitemfields, addsection, updatesection, orderstatus и др.) не имеют пресета HttpMethod(POST) prefilters. Проверка $this->getRequest()->isPost() используется только в Hook::checkCallParams для MCP-сущности и в BxMcp::callrpcAction. Большинство action-методов в Tools могут быть вызваны GET-запросом. При этом все маршруты защищены AppAuth (токенная авторизация), что снижает CSRF риск до уровня authenticated-only.",
+        "recommendation": "Добавить new HttpMethod([METHOD_POST]) для всех state-changing actions или проверять isPost() в начале каждого метода.",
+        "fix": "В configureActions добавить 'prefilters' => [..., new \\Bitrix\\Main\\Engine\\ActionFilter\\HttpMethod([\\Bitrix\\Main\\Engine\\ActionFilter\\HttpMethod::METHOD_POST])] для всех мутирующих действий.",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "medium",
+          "changed": true,
+          "category": "csrf-state-change",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "add-sessid-and-owner-checks",
+          "confidence": "medium",
+          "rationale": "Kept as medium because the finding describes state change without check_bitrix_sessid; raise only if cross-user deletion or higher-impact state change is confirmed."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "144-145"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00104",
+      "fingerprint": "4a051821cbade0c1c365e5476d20fc48",
+      "type": "Insecure File Write",
+      "severity": "low",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "477-550"
+      },
+      "current_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "477-550"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "477-550",
+        "type": "Insecure File Write",
+        "severity": "low",
+        "description": "Подтверждённая манипуляция конфигурацией логирования через log_setAction: параметр params разворачивается как JSON/массив, ключи кроме служебных (class_name/settings/log/debug/name/arguments) записываются напрямую на верхний уровень exception_handling ($logConfig[$key] = $val, строки 659-661). Атакующий с доступом к tools/log_set может изменить настройки логирования системы, например установить debug=false для подавления аудита, или передать нестандартные параметры в файл конфигурации .settings.php. Также параметр class_name позволяет установить любой класс обработчика лога без проверки существования. Защита от подмены пути лога через params реализована (строки 638-656), но контроль над другими параметрами config отсутствует.",
+        "recommendation": "Жёсткий allowlist допустимых ключей в params для exception_handling, проверка class_name против известного allowlist классов битрикс логгеров.",
+        "fix": "Вместо '$logConfig[$key] = $val' проверять ключ по whitelist [$log_size, log_error, log_file_size, date_format, trace_format, format]; class_name проверять через preg_match('/^[\\\\](Bitrix|Awz)/', $className).",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "477-550"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00105",
+      "fingerprint": "c51d190676cf909ce69ac8cf494c530b",
+      "type": "Open Redirect",
+      "severity": "medium",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1372,1466"
+      },
+      "current_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1372,1466"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1372,1466",
+        "type": "Open Redirect",
+        "severity": "medium",
+        "description": "Подтверждённый Open Redirect / Host header injection: absoluteFileUrl (строка 1372) и saveBase64Image (строка 1466) формируют публичный URL через Application::getInstance()->getContext()->getRequest()->getHttpHost(). getHttpHost() берётся из HTTP Host-заголовка, который может быть подменён. Злоумышленник может отправить запрос с Custom-Host: evil.com, получить ссылку на чужой домен. Возвращаемые URL используются клиентами MCP как ссылки на загруженные файлы/изображения. Severity снижена до low по rubric: Open redirect = low.",
+        "recommendation": "Использовать Option::get('main', 'site_domain') или фиксированный config вместо динамического HTTP_HOST.",
+        "fix": "Заменить getRequest()->getHttpHost() на trim((string)Option::get('main','site_domain','')) ?: $_SERVER['HTTP_HOST']",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "medium",
+          "changed": true,
+          "category": "open-redirect-unclear-source",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "validate-source-and-allowlist",
+          "confidence": "low",
+          "rationale": "Left as medium pending confirmation of whether the redirect target is request-controlled or only editable by trusted administrators."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1372,1466"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00106",
+      "fingerprint": "c9303fbe79647295e43ed93583ddcc3a",
+      "type": "Command Injection",
+      "severity": "low",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1018-1020"
+      },
+      "current_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1018-1020"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1018-1020",
+        "type": "Command Injection",
+        "severity": "low",
+        "description": "Подтверждённый вызов OS-команд top, free, nproc через shell_exec в processinfoAction. Строки жёстко захардкожены ('top -b -n 1', 'free -m', 'nproc') — пользовательский ввод отсутствует, прямая эксплуатация невозможна. Однако сам паттерн exec присутствует в коде модуля и доступен авторизованному MCP-клиенту.",
+        "recommendation": "Заменить shell_exec на безопасные PHP-аналоги: sys_getloadavg(), чтение /proc/cpuinfo и /proc/meminfo.",
+        "fix": "Убрать @shell_exec('top -b -n 1'); @shell_exec('free -m'); @shell_exec('nproc'); заменить на /proc/ чтение через file_get_contents и sys_getloadavg().",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "1018-1020"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00107",
+      "fingerprint": "35029ea404df2c96eed5f475465be768",
+      "type": "Information Disclosure",
+      "severity": "low",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "987-1010,1088-1133"
+      },
+      "current_location": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "987-1010,1088-1133"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "987-1010,1088-1133",
+        "type": "Information Disclosure",
+        "severity": "low",
+        "description": "Подтверждено раскрытие информации через 4 endpoint: cmsinfoAction сливает версию CMS (SM_VERSION) и редакцию (~license_name); dbinfoAction — тип/версия/host имя БД; phpinfoAction — версия PHP и полный список extensions; envinfoAction — php_uname(), gethostname(), get_current_user(), размеры диска. Все доступны любому авторизованному MCP-клиенту.",
+        "recommendation": "Не отдавать версию CMS, редакцию, hostname БД и имя системного пользователя — оставить минимум для диагностики.",
+        "fix": "Убрать SM_VERSION, ~license_name, connection->getHost(), connection->getVersion(), get_current_user(), php_uname() из соответствующих action-методов.",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/controller/mcp/tools.php",
+            "line": "987-1010,1088-1133"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00108",
+      "fingerprint": "a816a0ddb025639eae04bc391d3534c8",
+      "type": "Insecure Deserialization",
+      "severity": "low",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/filters/sign.php",
+        "line": "45-46"
+      },
+      "current_location": {
+        "file": "lib/api/filters/sign.php",
+        "line": "45-46"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/filters/sign.php",
+        "line": "45-46",
+        "type": "Insecure Deserialization",
+        "severity": "low",
+        "description": "Подтверждённый паттерн insecure deserialize: sign.php использует unserialize(base64_decode(...), ['allowed_classes' => false]) внутри Sign filter после проверки подписи Bitrix Security\\Sign\\Signer. allowed_classes=false предотвращает POP-цепочки, но паттерн сохраняется. При изменении кода (например удалении проверки подписи) это станет эксплуатируемой уязвимостью.",
+        "recommendation": "Заменить serialize/unserialize на json_encode/json_decode для передачи параметров через signed-пакет.",
+        "fix": "Заменить base64_encode(serialize($params)) на base64_encode(json_encode($params)), и unserialize(...) на json_decode(base64_decode(...), true).",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/filters/sign.php",
+            "line": "45-46"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00109",
+      "fingerprint": "e96fcf56094c145a250233f3281ab9e5",
+      "type": "Cross-Site Scripting",
+      "severity": "low",
+      "status": "open",
+      "first_seen_run_id": "awz.bxorm-1796989682",
+      "last_seen_run_id": "awz.bxorm-1796989682",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/api/filters/nocors.php",
+        "line": "33-39"
+      },
+      "current_location": {
+        "file": "lib/api/filters/nocors.php",
+        "line": "33-39"
+      },
+      "latest_vulnerability": {
+        "file": "lib/api/filters/nocors.php",
+        "line": "33-39",
+        "type": "Cross-Site Scripting",
+        "severity": "low",
+        "description": "Подозрение: NoCors фильтр ретранслирует Origin заголовок в Access-Control-Allow-Origin без валидации (nocors.php:37). Код отражает входной Origin напрямую ($response->addHeader('Access-Control-Allow-Origin', $origin)) или ставит '*' если Origin отсутствует. Конечные action-методы проходят через AppAuth (токенная авторизация), что ограничивает круг потенциальных атакующих.",
+        "recommendation": "Валидировать Origin против allowlist известных доменов или использовать реферируемый origin для сравнения.",
+        "fix": "Проверять origin через parse_url и сравнивать host с известным списком доменов модуля/сайта.",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "xss-unclear-source",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "validate-source-and-fix-escaping",
+          "confidence": "low",
+          "rationale": "Adjusted conservatively because the journal does not clearly prove a low-privileged or public payload source. Confirm source permissions before treating as a blocker."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.bxorm-1796989682",
+          "event": "detected",
+          "at": "2026-12-11T08:49:56+00:00",
+          "location": {
+            "file": "lib/api/filters/nocors.php",
+            "line": "33-39"
           },
           "status": "open"
         }
