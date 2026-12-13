@@ -1,6 +1,9 @@
 <!-- cl-start -->
 ## История версий
 
+**version 1.1.20**    
+- MCP tools: fix element not found - isError => false, list output as normal;
+
 **version 1.1.19**    
 - Добавлен MCP-инструмент fileurl — ссылка на файл по ID (постоянная /upload/... или временная tmp=Y в /upload/awz.gen.tmp/, до 20 ID одним вызовом);    
 - Добавлен MCP-инструмент updatepropfilter — управление показом свойства в умном фильтре инфоблока (filter, expanded, display_type, section_id);    

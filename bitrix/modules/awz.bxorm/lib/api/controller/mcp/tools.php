@@ -1984,7 +1984,7 @@ class Tools extends App
             }
 
             if(empty($items)){
-                return ['content'=>[['type'=>'text','text'=>'Элемент не найден (id="'.$id.'", filter='.$filter.')']], 'isError'=>true];
+                return ['content'=>[['type'=>'text','text'=>'Элемент не найден (id="'.$id.'", filter='.$filter.')']], 'isError'=>false];
             }
 
             $text = ($limit > 1) ? json_encode($items, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)
