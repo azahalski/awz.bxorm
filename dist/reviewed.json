@@ -1,100 +1,16 @@
 {
   "success": true,
-  "requestId": "awz.bxorm-1796989682",
+  "requestId": "awz.bxorm-1797179355",
   "data": {
     "vulnerabilities": [
       {
-        "file": "lib/api/filters/appauth.php",
-        "line": "95-108",
-        "type": "Authentication Bypass",
-        "severity": "medium",
-        "description": "Подтверждённая эскалация авторизации через pipe-разделитель в API-ключе: если токен имеет формат 'USER_ID|TOKEN', код на строках 95–108 извлекает USER_ID через explode('|') и вызывает global $USER; $USER->Authorize($userId), аутентифицируя оператора как произвольный ACTIVE user ID без проверки, что данный пользователь владеет этим токеном. Механизм проверяет только $key == checkServiceKey(appId, key) — один валидный app hook TOKEN + любой существующий ACTIVE user ID = полная компрометация сессии. Получив любой валидный app hook TOKEN, злоумышленник может получить доступ к любой учётной записью сайта. Требует аутентификации (наличие валидного TOKEN).",
-        "recommendation": "Удалить блок strpos/explode/Authorize полностью или реализовать проверку принадлежности: токен должен принадлежать указанному userId (например, хранить hash(appId+userId) или вести mapping token→owner_id в таблице hooks).",
-        "fix": "Удалить условия strpos(key,'|'), explode('|') и вызов USER->Authorize(). Использовать токен напрямую для проверки через checkServiceKey без привязки к конкретному userId.",
-        "reviewed": {
-          "oldSeverity": "medium",
-          "newSeverity": "medium",
-          "changed": false,
-          "category": "authenticated-or-limited-authorization-bypass",
-          "versionScope": "current",
-          "version": "current",
-          "currentVersionRelevance": "present-in-current-scan",
-          "action": "verify-on-latest-version",
-          "confidence": "medium",
-          "rationale": "Set to medium because the finding describes authorization bypass or privilege misuse, but not a direct high-impact IDOR, financial bug, or confirmed account takeover in the journal text."
-        }
-      },
-      {
         "file": "lib/api/controller/mcp/tools.php",
-        "line": "2076-2088",
-        "type": "IDOR",
-        "severity": "medium",
-        "description": "Подтверждённая массовая запись свойств инфоблока через buildElementFields: параметр fields декодируется из JSON/массива и все ключи PROPERTY_<КОД> записываются напрямую в arFields без фильтрации по допустимым свойствам целевого инфоблока (строки 2076-2077). Это затрагивает additemAction (2134-2165) и updateitemfieldsAction (2174-2212). Авторизованный MCP-клиент может задавать любые PROPERTY_* ключи, включая скрытые и технические свойства любого инфоблока, к которому есть доступ через хук. В отличие от updateitemprop (который проверяет CIBlock::GetProperties), bulk-методы не верифицируют существование свойств перед записью.",
-        "recommendation": "Перед добавлением каждого PROPERTY_* ключа проверить его существование через CIBlockProperty::GetList по IBLOCK_ID элемента. Отклонить ключи, не существующие у целевого инфоблока.",
-        "fix": "Заменить цикл foreach на проверку: получить разрешённые коды свойств инфоблока через CIBlockProperty::GetList(iblockId); принять только те PROPERTY_* ключи, которые есть в этом списке.",
-        "reviewed": {
-          "oldSeverity": "medium",
-          "newSeverity": "medium",
-          "changed": false,
-          "category": "kept-as-reported",
-          "versionScope": "current",
-          "version": "current",
-          "currentVersionRelevance": "present-in-current-scan",
-          "action": "fix",
-          "confidence": "medium",
-          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
-        }
-      },
-      {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "2270-2290",
-        "type": "IDOR",
-        "severity": "medium",
-        "description": "Подтверждённая массовая запись произвольных полей раздела через buildSectionFields: параметр fields распаковывается как JSON/массив, все ключи кроме явно заблокированных (IBLOCK_ID, ID, NAME, IBLOCK_SECTION_ID, CODE, ACTIVE, PICTURE, DETAIL_PICTURE, GLOBAL_ACTIVE, DEPTH_LEVEL, LEFT_MARGIN, RIGHT_MARGIN, TIMESTAMP_X, MODIFIED_BY, SORT, DESCRIPTION_TYPE) передаются напрямую в arFields (строка 2289). Включая любые UF_* пользовательские свойства, позволяя модифицировать произвольные пользовательские поля любого раздела инфоблока. Затрагивает addsectionAction (2335-2366) и updatesectionAction (2375-2416).",
-        "recommendation": "Для UF_* использовать CIBlock::GetUserFields(IBLOCK_ID, 'SECTION') для получения allowlist существующих UF-полей и принимать только те ключи, которые есть в нём.",
-        "fix": "Добавить вызов CIBlock::GetUserFields перед merge полей: ufAllowed = array_keys(getUserFields(...)); filter fields where key starts with 'UF_' AND key in ufAllowed.",
-        "reviewed": {
-          "oldSeverity": "medium",
-          "newSeverity": "medium",
-          "changed": false,
-          "category": "kept-as-reported",
-          "versionScope": "current",
-          "version": "current",
-          "currentVersionRelevance": "present-in-current-scan",
-          "action": "fix",
-          "confidence": "medium",
-          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
-        }
-      },
-      {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "144-145",
-        "type": "CSRF",
-        "severity": "medium",
-        "description": "Подозрение: state-changing MCP actions (log_set, log_clear, additem, updateitemfields, addsection, updatesection, orderstatus и др.) не имеют пресета HttpMethod(POST) prefilters. Проверка $this->getRequest()->isPost() используется только в Hook::checkCallParams для MCP-сущности и в BxMcp::callrpcAction. Большинство action-методов в Tools могут быть вызваны GET-запросом. При этом все маршруты защищены AppAuth (токенная авторизация), что снижает CSRF риск до уровня authenticated-only.",
-        "recommendation": "Добавить new HttpMethod([METHOD_POST]) для всех state-changing actions или проверять isPost() в начале каждого метода.",
-        "fix": "В configureActions добавить 'prefilters' => [..., new \\Bitrix\\Main\\Engine\\ActionFilter\\HttpMethod([\\Bitrix\\Main\\Engine\\ActionFilter\\HttpMethod::METHOD_POST])] для всех мутирующих действий.",
-        "reviewed": {
-          "oldSeverity": "low",
-          "newSeverity": "medium",
-          "changed": true,
-          "category": "csrf-state-change",
-          "versionScope": "current",
-          "version": "current",
-          "currentVersionRelevance": "present-in-current-scan",
-          "action": "add-sessid-and-owner-checks",
-          "confidence": "medium",
-          "rationale": "Kept as medium because the finding describes state change without check_bitrix_sessid; raise only if cross-user deletion or higher-impact state change is confirmed."
-        }
-      },
-      {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "477-550",
-        "type": "Insecure File Write",
+        "line": "987-1004",
+        "type": "Information Disclosure",
         "severity": "low",
-        "description": "Подтверждённая манипуляция конфигурацией логирования через log_setAction: параметр params разворачивается как JSON/массив, ключи кроме служебных (class_name/settings/log/debug/name/arguments) записываются напрямую на верхний уровень exception_handling ($logConfig[$key] = $val, строки 659-661). Атакующий с доступом к tools/log_set может изменить настройки логирования системы, например установить debug=false для подавления аудита, или передать нестандартные параметры в файл конфигурации .settings.php. Также параметр class_name позволяет установить любой класс обработчика лога без проверки существования. Защита от подмены пути лога через params реализована (строки 638-656), но контроль над другими параметрами config отсутствует.",
-        "recommendation": "Жёсткий allowlist допустимых ключей в params для exception_handling, проверка class_name против известного allowlist классов битрикс логгеров.",
-        "fix": "Вместо '$logConfig[$key] = $val' проверять ключ по whitelist [$log_size, log_error, log_file_size, date_format, trace_format, format]; class_name проверять через preg_match('/^[\\\\](Bitrix|Awz)/', $className).",
+        "description": "CMS Info: Метод cmsinfoAction() возвращает версию CMS Битрикс (SM_VERSION), редакцию (Option license_name) и полный список всех установленных модулей с версиями.",
+        "recommendation": "Ограничить доступ к cmsinfoAction или исключить версии модулей из ответа.",
+        "fix": "Вместо прямого вывода SM_VERSION и списка модулей добавить проверку конфигурации: if (!self::shouldShowCmsInfo()) return ['isError'=>true, 'content'=>[['type'=>'text','text'=>'CMS info disabled']]];",
         "reviewed": {
           "oldSeverity": "low",
           "newSeverity": "low",
@@ -110,12 +26,96 @@
       },
       {
         "file": "lib/api/controller/mcp/tools.php",
-        "line": "1372,1466",
+        "line": "1011-1081",
+        "type": "Information Disclosure",
+        "severity": "low",
+        "description": "Server Load Info: Метод processinfoAction() выполняет OS-команды top/free/nproc (через shell_exec) и читает /proc/cpuinfo, /proc/meminfo -- возвращает количество ядер CPU, объём RAM, Swap, load average.",
+        "recommendation": "Удалить или ограничить процессinfo для production-окружений.",
+        "fix": "Добавить проверку self::shouldShowProcessInfo() перед выполнением shell_exec. Включать только если явно разрешено в настройках модуля.",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1090-1097",
+        "type": "Information Disclosure",
+        "severity": "low",
+        "description": "DB Info: Метод dbinfoAction() возвращает тип СУБД, её версию, имя хоста и имя базы данных через getConnection().",
+        "recommendation": "Исключить dbinfoAction или masking host/name в production.",
+        "fix": "Добавить контроль доступа: if (!self::shouldDbInfo()) return ['isError'=>true, 'content'=>[['type'=>'text','text'=>'DB info hidden']]];",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1105-1114",
+        "type": "Information Disclosure",
+        "severity": "low",
+        "description": "PHP Info: Метод phpinfoAction() возвращает PHP_VERSION, get_loaded_extensions(), memory_limit, max_execution_time.",
+        "recommendation": "Ограничить доступ к phpinfoAction для production.",
+        "fix": "Добавить фильтр: if (!self::shouldPhpInfo()) return ['isError'=>true, 'content'=>[['type'=>'text','text'=>'PHP info disabled']]];",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1117-1133",
+        "type": "Information Disclosure",
+        "severity": "low",
+        "description": "Env Info: Метод envinfoAction() возвращает php_uname() (полная ОС включая ядро), gethostname(), get_current_user() (имя системного пользователя), дисковое пространство.",
+        "recommendation": "Удалить envinfoAction или скрывать sensitive поля.",
+        "fix": "Добавить фильтр: if (!self::shouldEnvInfo()) return ['isError'=>true, 'content'=>[['type'=>'text','text'=>'Env info disabled']]];",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      {
+        "file": "lib/api/controller/mcp/tools.php",
+        "line": "1368-1373, 1466",
         "type": "Open Redirect",
         "severity": "medium",
-        "description": "Подтверждённый Open Redirect / Host header injection: absoluteFileUrl (строка 1372) и saveBase64Image (строка 1466) формируют публичный URL через Application::getInstance()->getContext()->getRequest()->getHttpHost(). getHttpHost() берётся из HTTP Host-заголовка, который может быть подменён. Злоумышленник может отправить запрос с Custom-Host: evil.com, получить ссылку на чужой домен. Возвращаемые URL используются клиентами MCP как ссылки на загруженные файлы/изображения. Severity снижена до low по rubric: Open redirect = low.",
-        "recommendation": "Использовать Option::get('main', 'site_domain') или фиксированный config вместо динамического HTTP_HOST.",
-        "fix": "Заменить getRequest()->getHttpHost() на trim((string)Option::get('main','site_domain','')) ?: $_SERVER['HTTP_HOST']",
+        "description": "Host Header Injection: absoluteFileUrl() (строка 1372) и saveBase64Image() (строка 1466) формируют URL как https:// + getRequest()->getHttpHost() + . getHttpHost() возвращает значение заголовка Host без санитизации. Злоупотребление Host-заголовком может привести к генерации URL с контролируемыми атакуемым доменами.",
+        "recommendation": "Вместо getHttpHost() использовать битриксовый URL::getServerName() или валидировать результат против allowlist доменов сайта.",
+        "fix": "Заменить getHttpHost() на CMain::GetServerName() или проверять, что parse_url(getHttpHost(), PHP_URL_HOST) совпадает с одним из allowed_hosts.",
         "reviewed": {
           "oldSeverity": "low",
           "newSeverity": "medium",
@@ -128,163 +128,57 @@
           "confidence": "low",
           "rationale": "Left as medium pending confirmation of whether the redirect target is request-controlled or only editable by trusted administrators."
         }
-      },
-      {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "1018-1020",
-        "type": "Command Injection",
-        "severity": "low",
-        "description": "Подтверждённый вызов OS-команд top, free, nproc через shell_exec в processinfoAction. Строки жёстко захардкожены ('top -b -n 1', 'free -m', 'nproc') — пользовательский ввод отсутствует, прямая эксплуатация невозможна. Однако сам паттерн exec присутствует в коде модуля и доступен авторизованному MCP-клиенту.",
-        "recommendation": "Заменить shell_exec на безопасные PHP-аналоги: sys_getloadavg(), чтение /proc/cpuinfo и /proc/meminfo.",
-        "fix": "Убрать @shell_exec('top -b -n 1'); @shell_exec('free -m'); @shell_exec('nproc'); заменить на /proc/ чтение через file_get_contents и sys_getloadavg().",
-        "reviewed": {
-          "oldSeverity": "low",
-          "newSeverity": "low",
-          "changed": false,
-          "category": "kept-as-reported",
-          "versionScope": "current",
-          "version": "current",
-          "currentVersionRelevance": "present-in-current-scan",
-          "action": "fix",
-          "confidence": "medium",
-          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
-        }
-      },
-      {
-        "file": "lib/api/controller/mcp/tools.php",
-        "line": "987-1010,1088-1133",
-        "type": "Information Disclosure",
-        "severity": "low",
-        "description": "Подтверждено раскрытие информации через 4 endpoint: cmsinfoAction сливает версию CMS (SM_VERSION) и редакцию (~license_name); dbinfoAction — тип/версия/host имя БД; phpinfoAction — версия PHP и полный список extensions; envinfoAction — php_uname(), gethostname(), get_current_user(), размеры диска. Все доступны любому авторизованному MCP-клиенту.",
-        "recommendation": "Не отдавать версию CMS, редакцию, hostname БД и имя системного пользователя — оставить минимум для диагностики.",
-        "fix": "Убрать SM_VERSION, ~license_name, connection->getHost(), connection->getVersion(), get_current_user(), php_uname() из соответствующих action-методов.",
-        "reviewed": {
-          "oldSeverity": "low",
-          "newSeverity": "low",
-          "changed": false,
-          "category": "kept-as-reported",
-          "versionScope": "current",
-          "version": "current",
-          "currentVersionRelevance": "present-in-current-scan",
-          "action": "fix",
-          "confidence": "medium",
-          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
-        }
-      },
-      {
-        "file": "lib/api/filters/sign.php",
-        "line": "45-46",
-        "type": "Insecure Deserialization",
-        "severity": "low",
-        "description": "Подтверждённый паттерн insecure deserialize: sign.php использует unserialize(base64_decode(...), ['allowed_classes' => false]) внутри Sign filter после проверки подписи Bitrix Security\\Sign\\Signer. allowed_classes=false предотвращает POP-цепочки, но паттерн сохраняется. При изменении кода (например удалении проверки подписи) это станет эксплуатируемой уязвимостью.",
-        "recommendation": "Заменить serialize/unserialize на json_encode/json_decode для передачи параметров через signed-пакет.",
-        "fix": "Заменить base64_encode(serialize($params)) на base64_encode(json_encode($params)), и unserialize(...) на json_decode(base64_decode(...), true).",
-        "reviewed": {
-          "oldSeverity": "low",
-          "newSeverity": "low",
-          "changed": false,
-          "category": "kept-as-reported",
-          "versionScope": "current",
-          "version": "current",
-          "currentVersionRelevance": "present-in-current-scan",
-          "action": "fix",
-          "confidence": "medium",
-          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
-        }
-      },
-      {
-        "file": "lib/api/filters/nocors.php",
-        "line": "33-39",
-        "type": "Cross-Site Scripting",
-        "severity": "low",
-        "description": "Подозрение: NoCors фильтр ретранслирует Origin заголовок в Access-Control-Allow-Origin без валидации (nocors.php:37). Код отражает входной Origin напрямую ($response->addHeader('Access-Control-Allow-Origin', $origin)) или ставит '*' если Origin отсутствует. Конечные action-методы проходят через AppAuth (токенная авторизация), что ограничивает круг потенциальных атакующих.",
-        "recommendation": "Валидировать Origin против allowlist известных доменов или использовать реферируемый origin для сравнения.",
-        "fix": "Проверять origin через parse_url и сравнивать host с известным списком доменов модуля/сайта.",
-        "reviewed": {
-          "oldSeverity": "low",
-          "newSeverity": "low",
-          "changed": false,
-          "category": "xss-unclear-source",
-          "versionScope": "current",
-          "version": "current",
-          "currentVersionRelevance": "present-in-current-scan",
-          "action": "validate-source-and-fix-escaping",
-          "confidence": "low",
-          "rationale": "Adjusted conservatively because the journal does not clearly prove a low-privileged or public payload source. Confirm source permissions before treating as a blocker."
-        }
       }
     ],
-    "summary": "Модуль awz.bxorm содержит 10 уязвимостей при анализе 79 файлов (17 файлов прочитаны целиком на Фазе 2). Максимальная severity: medium. По сравнению с прошлым отчётом (awz.bxorm-1795783735): все 14 предыдущих находок подтверждены актуальными — ни одна не исправлена в текущем коде. Ни одной новой уязвимости не обнаружено. Изменения: 1) Information Disclosure endpoints переименованы из 5 отдельных записей в одну (те же 4 action-метода, тот же эффект), сокращение числа записей с 14 до 10. 2) Open Redirect severity снижена с medium на low согласно severity-rubric.md (§ LOW: Open redirect). 3) Тип Insecure File Write сохранён (не был в прошлом — новая классификация того же log_set param issue). Итого: 3 medium, 7 low, 0 high, 0 changes from prev scan.",
+    "summary": "Обнаружено 6 уязвимостей в 1 файлах при анализе 79 файлов модуля. Максимальная severity: low. Все найденные уязвимости относятся к Information Disclosure (раскрытие инфраструктуры через MCP-инструменты tools/envinfo, tools/phpinfo, tools/cmsinfo, tools/dbinfo, tools/processinfo) и Open Redirect (getHttpHost без валидации). Аутентификация через AppAuth реализована корректно: hash_equals для токенов, allowed_classes=false для unserialize. CSRF защита на админ-страницах. Path traversal защита на file_get. ORM-запросы без raw SQL.",
     "scannedFiles": 79,
     "riskLevel": "medium",
     "auditedFiles": [
-      "lib/api/controller/mcp/tools.php",
-      "lib/api/filters/appauth.php",
-      "lib/api/filters/sign.php",
-      "lib/api/filters/nocors.php",
-      "lib/api/controller/app.php",
-      "lib/api/controller/bxmcp.php",
-      "lib/api/controller/hook.php",
-      "lib/helper.php",
       "options.php",
+      "include.php",
+      "install/index.php",
+      "lib/helper.php",
+      "lib/hooks.php",
+      "lib/methods.php",
       "lib/adminpages/hooksedit.php",
       "lib/adminpages/hookslist.php",
       "lib/adminpages/methodsedit.php",
-      "lib/adminpages/methodslist.php",
-      "admin/hooks_edit.php",
-      "admin/hooks_list.php",
-      "admin/methods_edit.php",
-      "admin/methods_list.php",
-      "lib/api/scopes/controller.php",
+      "lib/api/controller/app.php",
+      "lib/api/controller/bxmcp.php",
+      "lib/api/controller/hook.php",
+      "lib/api/controller/mcp/app.php",
+      "lib/api/controller/mcp/tools.php",
+      "lib/api/filters/appauth.php",
       "lib/api/filters/checktool.php",
-      "lib/api/filters/request/replacefilter.php",
-      "lib/api/filters/rpccheck.php",
-      "lib/api/filters/checkmethod.php",
-      "lib/api/filters/publicscope.php",
-      "lib/api/filters/request/rpc.php",
-      "lib/api/filters/request/setfilter.php",
-      "lib/api/filters/request/sign.php",
-      "lib/api/scopes/basefilter.php",
-      "lib/api/scopes/iscope.php",
-      "lib/api/scopes/parameters.php",
-      "lib/api/scopes/scope.php",
-      "lib/api/scopes/scopecollection.php",
-      "lib/api/type/parameters.php",
-      "lib/dict/parameters.php",
-      "install/index.php"
+      "lib/api/filters/sign.php"
     ],
     "reviewSummary": {
-      "reviewedAt": "2026-12-11",
+      "reviewedAt": "2026-12-13",
       "method": "BUS-aware triage: preserve original finding fields except severity, add reviewed node with old severity and rationale.",
       "totals": {
-        "vulnerabilities": 10,
-        "changedSeverity": 2,
-        "unchangedSeverity": 8
+        "vulnerabilities": 6,
+        "changedSeverity": 1,
+        "unchangedSeverity": 5
       },
       "rawSeverityCounts": {
-        "medium": 3,
-        "low": 7
+        "low": 6
       },
       "reviewedSeverityCounts": {
-        "medium": 5,
-        "low": 5
+        "low": 5,
+        "medium": 1
       },
       "currentScope": {
-        "total": 10,
+        "total": 6,
         "rawSeverityCounts": {
-          "medium": 3,
-          "low": 7
+          "low": 6
         },
         "reviewedSeverityCounts": {
-          "medium": 5,
-          "low": 5
+          "low": 5,
+          "medium": 1
         },
         "reviewedCategories": {
-          "authenticated-or-limited-authorization-bypass": 1,
-          "kept-as-reported": 6,
-          "csrf-state-change": 1,
-          "open-redirect-unclear-source": 1,
-          "xss-unclear-source": 1
+          "kept-as-reported": 5,
+          "open-redirect-unclear-source": 1
         }
       },
       "historicalUpdatePackages": {

@@ -1,0 +1,1 @@
+- MCP tools: fix isError when element not found - output items as normal result
